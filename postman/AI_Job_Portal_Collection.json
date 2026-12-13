@@ -1,0 +1,416 @@
+{
+  "info": {
+    "name": "AI-Powered Job Portal & Resume Analyzer REST API",
+    "description": "Production REST API Collection for AI-Powered Job Portal & ATS Resume Analyzer.\nFeatures automated token capture on login/register, full authentication, recruiter hiring flows, deterministic ATS analysis, external job APIs, and admin platform controls.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Register Job Seeker",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john@example.com\",\n  \"password\": \"Password123!\",\n  \"role\": \"jobseeker\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api", "auth", "register"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var data = pm.response.json();",
+                  "    if (data.token) {",
+                  "        pm.environment.set(\"token\", data.token);",
+                  "        console.log(\"Token auto-saved to environment!\");",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register Recruiter",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Recruiter Jane\",\n  \"email\": \"jane@recruiter.com\",\n  \"password\": \"Password123!\",\n  \"role\": \"recruiter\",\n  \"companyName\": \"CloudSync Tech\",\n  \"companyWebsite\": \"https://cloudsync.io\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api", "auth", "register"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var data = pm.response.json();",
+                  "    if (data.token) {",
+                  "        pm.environment.set(\"token\", data.token);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login (Job Seeker / Recruiter / Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"seeker@example.com\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var data = pm.response.json();",
+                  "    if (data.token) {",
+                  "        pm.environment.set(\"token\", data.token);",
+                  "        console.log(\"Saved JWT Token for \" + data.user.name + \" (\" + data.user.role + \")\");",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Current User Profile (me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/auth/me", "host": ["{{baseUrl}}"], "path": ["api", "auth", "me"] }
+          }
+        },
+        {
+          "name": "Update User Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"headline\": \"Senior Full Stack Architect | MERN & Cloud\",\n  \"bio\": \"Passionate engineer focused on distributed systems and high-converting UX.\",\n  \"phone\": \"+1 555-0199\",\n  \"location\": \"San Francisco, CA\",\n  \"skills\": [\"React\", \"Node.js\", \"MongoDB\", \"TypeScript\", \"Docker\", \"AWS\"]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/profile", "host": ["{{baseUrl}}"], "path": ["api", "auth", "profile"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Jobs",
+      "item": [
+        {
+          "name": "Get All Jobs (Search & Filter)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/jobs?search=react&location=Remote&workplaceType=Remote&jobType=Full-time&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "jobs"],
+              "query": [
+                { "key": "search", "value": "react" },
+                { "key": "location", "value": "Remote" },
+                { "key": "workplaceType", "value": "Remote" },
+                { "key": "jobType", "value": "Full-time" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var data = pm.response.json();",
+                  "    if (data.jobs && data.jobs.length > 0) {",
+                  "        pm.environment.set(\"jobId\", data.jobs[0]._id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Job by ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/jobs/{{jobId}}", "host": ["{{baseUrl}}"], "path": ["api", "jobs", "{{jobId}}"] }
+          }
+        },
+        {
+          "name": "Create Job [Recruiter]",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Staff Backend Engineer (Node.js & Distributed Systems)\",\n  \"company\": \"TechCorp Innovations\",\n  \"location\": \"Remote\",\n  \"workplaceType\": \"Remote\",\n  \"jobType\": \"Full-time\",\n  \"experienceLevel\": \"Lead / Executive\",\n  \"salaryMin\": 130000,\n  \"salaryMax\": 175000,\n  \"currency\": \"USD\",\n  \"description\": \"Lead our core platform team building fault-tolerant microservices, high-throughput message queues, and real-time APIs.\",\n  \"requirements\": \"7+ years of experience with Node.js, MongoDB or PostgreSQL, Kafka, and Redis caching.\",\n  \"skillsRequired\": [\"Node.js\", \"MongoDB\", \"Redis\", \"Docker\", \"AWS\", \"Microservices\"]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/jobs", "host": ["{{baseUrl}}"], "path": ["api", "jobs"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var data = pm.response.json();",
+                  "    if (data.job) pm.environment.set(\"jobId\", data.job._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Job [Recruiter]",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"salaryMin\": 135000,\n  \"salaryMax\": 180000,\n  \"experienceLevel\": \"Senior Level\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/jobs/{{jobId}}", "host": ["{{baseUrl}}"], "path": ["api", "jobs", "{{jobId}}"] }
+          }
+        },
+        {
+          "name": "Delete Job [Recruiter]",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/jobs/{{jobId}}", "host": ["{{baseUrl}}"], "path": ["api", "jobs", "{{jobId}}"] }
+          }
+        },
+        {
+          "name": "Bookmark / Save Job",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/jobs/{{jobId}}/save", "host": ["{{baseUrl}}"], "path": ["api", "jobs", "{{jobId}}", "save"] }
+          }
+        },
+        {
+          "name": "Get Saved Bookmarked Jobs",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/jobs/saved/all", "host": ["{{baseUrl}}"], "path": ["api", "jobs", "saved", "all"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. External Jobs",
+      "item": [
+        {
+          "name": "Fetch Real External Remote Jobs (Remotive & Arbeitnow)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/external-jobs?search=developer&limit=15",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "external-jobs"],
+              "query": [
+                { "key": "search", "value": "developer" },
+                { "key": "limit", "value": "15" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Resume Analyzer",
+      "item": [
+        {
+          "name": "Analyze Resume PDF [ATS & AI Engine]",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "resume", "type": "file", "src": "Sample_MERN_Stack_Developer_Resume.pdf" },
+                { "key": "targetJobTitle", "value": "Senior MERN Stack Engineer", "type": "text" },
+                { "key": "jobDescription", "value": "Looking for React, Node.js, Express, MongoDB, Docker, AWS and TypeScript specialist.", "type": "text" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/api/resume/analyze", "host": ["{{baseUrl}}"], "path": ["api", "resume", "analyze"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var data = pm.response.json();",
+                  "    if (data.analysis) pm.environment.set(\"analysisId\", data.analysis._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Resume Analysis History",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/resume/history", "host": ["{{baseUrl}}"], "path": ["api", "resume", "history"] }
+          }
+        },
+        {
+          "name": "Get Specific Resume Analysis Report",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/resume/{{analysisId}}", "host": ["{{baseUrl}}"], "path": ["api", "resume", "{{analysisId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Applications",
+      "item": [
+        {
+          "name": "Apply for Job [Job Seeker]",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "jobId", "value": "{{jobId}}", "type": "text" },
+                { "key": "useProfileResume", "value": "true", "type": "text" },
+                { "key": "coverLetter", "value": "I am passionate about this position and eager to apply my MERN skills to your company.", "type": "text" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/api/applications", "host": ["{{baseUrl}}"], "path": ["api", "applications"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var data = pm.response.json();",
+                  "    if (data.application) pm.environment.set(\"applicationId\", data.application._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get My Applications [Job Seeker]",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/applications/my", "host": ["{{baseUrl}}"], "path": ["api", "applications", "my"] }
+          }
+        },
+        {
+          "name": "Get Recruiter Applications [Recruiter]",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/applications/recruiter", "host": ["{{baseUrl}}"], "path": ["api", "applications", "recruiter"] }
+          }
+        },
+        {
+          "name": "Get Applicants for Specific Job [Recruiter]",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/applications/job/{{jobId}}", "host": ["{{baseUrl}}"], "path": ["api", "applications", "job", "{{jobId}}"] }
+          }
+        },
+        {
+          "name": "Update Application Status [Recruiter]",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"shortlisted\",\n  \"notes\": \"Candidate demonstrates high ATS compatibility. Invited to initial technical interview.\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/applications/{{applicationId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "applications", "{{applicationId}}", "status"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Admin",
+      "item": [
+        {
+          "name": "Get Platform Statistics [Admin]",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/admin/stats", "host": ["{{baseUrl}}"], "path": ["api", "admin", "stats"] }
+          }
+        },
+        {
+          "name": "Get All Platform Users [Admin]",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/admin/users?role=all&page=1&limit=20", "host": ["{{baseUrl}}"], "path": ["api", "admin", "users"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Health Check",
+      "item": [
+        {
+          "name": "System Health Status",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/health", "host": ["{{baseUrl}}"], "path": ["api", "health"] }
+          }
+        }
+      ]
+    }
+  ]
+}
